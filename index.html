@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Анастасия</title>
+
+<style>
+  body{
+    margin:0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#ff9ecf,#ffc7e3);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    height:100vh;
+    color:#fff;
+    overflow:hidden;
+  }
+  .card{
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    padding:40px 34px;
+    border-radius:22px;
+    text-align:center;
+    max-width:560px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.2);
+    position:relative;
+  }
+  h1{ margin:0 0 10px 0; line-height:1.2; }
+  p{ margin:10px 0; line-height:1.55; font-size:16px; }
+  button{
+    background:#ff4da6;
+    border:none;
+    color:white;
+    padding:14px 24px;
+    border-radius:30px;
+    font-size:16px;
+    cursor:pointer;
+    margin:10px;
+    transition:0.25s;
+  }
+  button:hover{ background:#ff2f94; transform:scale(1.05); }
+  .no-btn{ position:absolute; }
+  .heart{ font-size:42px; margin-bottom:10px; }
+  .fade{ animation: fade 0.5s ease; }
+  @keyframes fade{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+</style>
+</head>
+
+<body>
+
+<audio id="music" loop>
+  <source src="maxim.mp3" type="audio/mpeg">
+</audio>
+
+<div class="card fade" id="app">
+  <div class="heart">💗</div>
+  <h1>Анастасия, можно вопрос?</h1>
+  <p>Ты готова на минуту довериться мне?</p>
+  <button onclick="start()">Да</button>
+  <button class="no-btn" id="noBtn">Нет</button>
+</div>
+
+<script>
+  const music = document.getElementById("music");
+
+  function start(){
+    music.play().catch(()=>{});
+    next();
+  }
+
+  const noBtn = document.getElementById("noBtn");
+
+  document.addEventListener("mousemove", function(e){
+    const rect = noBtn.getBoundingClientRect();
+    const dx = Math.abs(e.clientX - (rect.left + rect.width/2));
+    const dy = Math.abs(e.clientY - (rect.top + rect.height/2));
+    if(dx < 120 && dy < 80){
+      const maxX = window.innerWidth - rect.width - 20;
+      const maxY = window.innerHeight - rect.height - 20;
+      noBtn.style.left = Math.random()*maxX + "px";
+      noBtn.style.top = Math.random()*maxY + "px";
+    }
+  });
+
+  let step = 0;
+
+  const screens = [
+
+`<div class="heart">💗</div>
+<h1>Тогда договор</h1>
+<p>Пока ты читаешь это, просто не спорь со мной.<br>
+Я правда знаю, о чем говорю.</p>
+<button onclick="next()">Хорошо</button>`,
+
+`<div class="heart">💗</div>
+<h1>Я знаю, что ты сейчас думаешь</h1>
+<p>Наверное что я просто хочу тебя успокоить.<br>
+Или что я так говорю потому что люблю.</p>
+<button onclick="next()">Ну да...</button>`,
+
+`<div class="heart">💗</div>
+<p><b>Да.<br>Но это не отменяет того, что это правда.</b></p>
+<button onclick="next()">...</button>`,
+
+`<div class="heart">💗</div>
+<h1>Можно спросить тебя?</h1>
+<p>
+Иногда я думаю о том,<br>
+что именно в тебе люблю сильнее всего.<br><br>
+Как ты думаешь,<br>
+что для меня в тебе самое особенное?
+</p>
+<button onclick="answer()">Твоя внешность</button>
+<button onclick="answer()">Твой характер</button>
+<button onclick="answer()">Наши моменты</button>
+<button onclick="answer()">Наверное всё</button>`,
+
+/* 👉 НОВЫЙ СЛАЙД ПОСЛЕ ВЫБОРА */
+`<div class="heart">❤️</div>
+<h1>Правильный ответ</h1>
+<p>
+Я люблю тебя целиком.<br>
+Не одну часть.<br>
+Не за что-то.<br>
+А тебя всю.
+</p>
+<button onclick="next()">...</button>`,
+
+`<div class="heart">💗</div>
+<h1>Сначала простое</h1>
+<p>Ты красивая.<br>
+Самая красивая.<br>
+Самая красивая под испанским солнцем и даже если бы была червяком.<br>
+Самая-самая.</p>
+<button onclick="next()">Я тебе верю</button>`,
+
+`<div class="heart">💗</div>
+<h1>Мне нравится твоя улыбка</h1>
+<p>Она живая и лабубушная.<br>
+Когда ты улыбаешься, у меня внутри становится светлее.</p>
+<button onclick="next()">Продолжай</button>`,
+
+`<div class="heart">💗</div>
+<h1>Мне нравится твое лицо</h1>
+<p>Любое.<br>
+Сонное, радостное, серьезное, смешное.<br>
+Я не могу не смотреть на тебя и не думать, какая ты хорошая.</p>
+<button onclick="next()">Дальше</button>`,
+
+`<div class="heart">💗</div>
+<h1>Про твою фигуру</h1>
+<p>Ты иногда видишь в зеркале то, что тебе не нравится.<br>
+А я вижу девушку, которую мне хочется обнимать и любить.<br>
+Теплую, настоящую, мою.<br>
+Самую красивую и любимую лабубушку.</p>
+<button onclick="next()">Дальше</button>`,
+
+`<div class="heart">💗</div>
+<h1>Твой животик</h1>
+<p>Мне нравится твой животик.<br>
+Он такой милый и хорошенький.<br>
+Иногда он есть, иногда его нет, но он все равно мой любимый.<br>
+Мне хочется поцеловать тебя в лоб, обнять и сказать, что ты самая любимая.<br>
+И что тебе не нужно воевать с собой.</p>
+<button onclick="next()">Дальше</button>`,
+
+`<div class="heart">💗</div>
+<h1>Твои ручки</h1>
+<p>Мне нравятся твои ручки.<br>
+Теплые, нежные, родные.<br>
+Мне нравится держать их и чувствовать, что ты рядом.<br>
+У твоих ручек какое-то волшебное умение успокаивать.</p>
+<button onclick="next()">Дальше</button>`,
+
+`<div class="heart">💗</div>
+<h1>Твои ножки</h1>
+<p>Мне нравятся твои ножки.<br>
+Красивые, аккуратные, любимые.<br>
+В тебе есть грация, даже когда ты этого не замечаешь.</p>
+<button onclick="next()">Дальше</button>`,
+
+`<div class="heart">💗</div>
+<h1>Твоя попа</h1>
+<p>Мне нравится твоя попа.<br>
+Правда-правда.<br>
+Она класнючка, сочненькая, и очень даже вкусная.<br>
+И мне нравится обнимать тебя так, чтобы ты чувствовала, что ты моя любимая девчушка.</p>
+<button onclick="next()">Дальше</button>`,
+
+`<div class="heart">💗</div>
+<h1>Мне нравишься ты целиком</h1>
+<p>Не по частям, не по цифрам, не по чужим стандартам.<br>
+Ты целиком любимая.<br>
+И я хочу, чтобы ты видела себя хотя бы немного моими глазами.</p>
+<button onclick="next()">Дальше</button>`,
+
+`<div class="heart">❤️</div>
+<h1>Самое главное</h1>
+<p>Ты красивая.<br>
+Ты лучшая.<br>
+Ты сексуальная.<br>
+Ты превликательная.<br>
+Желанная.<br>
+И та,с которой мне очень повезло.</p>
+<button onclick="next()">Финал</button>`,
+
+`<div class="heart">❤️</div>
+<h1>Анастасия, я тебя люблю</h1>
+<p>И мне важно, чтобы ты это помнила.<br>
+Даже в те дни, когда тебе кажется иначе.<br>
+Я рядом.</p>
+<button onclick="location.reload()">Еще раз</button>`
+  ];
+
+  function answer(){
+    next(); // переход на экран "Правильный ответ"
+  }
+
+  function next(){
+    if(step < screens.length){
+      const el = document.getElementById("app");
+      el.classList.remove("fade");
+      void el.offsetWidth;
+      el.classList.add("fade");
+      el.innerHTML = screens[step];
+      step++;
+    }
+  }
+</script>
+
+</body>
+</html>
